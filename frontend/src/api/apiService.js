@@ -1,6 +1,8 @@
 const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL;
 
-// --- MOCK DATABASE (persisted across HMR via globalThis) ---
+// --- MOCK DATABASE (persisted to localStorage so data survives page refreshes) ---
+const MOCK_DB_KEY = 'crm_mock_db';
+
 function createInitialMockDB() {
     return {
         users: [],
@@ -31,9 +33,27 @@ function createInitialMockDB() {
     };
 }
 
-// Use globalThis to persist mock DB across Vite HMR reloads
+function loadMockDB() {
+    try {
+        const saved = localStorage.getItem(MOCK_DB_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            // Merge with initial structure to handle new keys added over time
+            return { ...createInitialMockDB(), ...parsed };
+        }
+    } catch (e) { /* ignore parse errors */ }
+    return createInitialMockDB();
+}
+
+function saveMockDB() {
+    try {
+        localStorage.setItem(MOCK_DB_KEY, JSON.stringify(MOCK_DB));
+    } catch (e) { /* ignore storage errors */ }
+}
+
+// Load from localStorage; also keep in globalThis for HMR stability
 if (!globalThis.__NEXUS_MOCK_DB__) {
-    globalThis.__NEXUS_MOCK_DB__ = createInitialMockDB();
+    globalThis.__NEXUS_MOCK_DB__ = loadMockDB();
 }
 let MOCK_DB = globalThis.__NEXUS_MOCK_DB__;
 
@@ -82,9 +102,9 @@ export async function apiCall(action, payload = {}) {
                     IsActive: true,
                     Password: payload.adminPassword
                 };
-                
+
                 MOCK_DB.users = [adminUser];
-                
+
                 // Update company name in settings
                 const companySettingIdx = MOCK_DB.settings.findIndex(s => s.SettingKey === 'CompanyName');
                 if (companySettingIdx > -1) {
@@ -92,7 +112,7 @@ export async function apiCall(action, payload = {}) {
                 } else {
                     MOCK_DB.settings.push({ SettingKey: 'CompanyName', SettingValue: payload.companyName });
                 }
-                
+
                 if (payload.companyWebsite) {
                     const websiteIdx = MOCK_DB.settings.findIndex(s => s.SettingKey === 'CompanyWebsite');
                     if (websiteIdx > -1) {
@@ -101,10 +121,10 @@ export async function apiCall(action, payload = {}) {
                         MOCK_DB.settings.push({ SettingKey: 'CompanyWebsite', SettingValue: payload.companyWebsite });
                     }
                 }
-                
+
                 // Mark setup as complete
                 MOCK_DB.settings.push({ SettingKey: 'SetupComplete', SettingValue: 'true' });
-                
+                saveMockDB();
                 return {
                     success: true,
                     token: 'mock-token-' + adminUser.UserID,
@@ -123,6 +143,7 @@ export async function apiCall(action, payload = {}) {
                 const setIdx = MOCK_DB.settings.findIndex(s => s.SettingKey === payload.SettingKey);
                 if (setIdx > -1) MOCK_DB.settings[setIdx].SettingValue = payload.SettingValue;
                 else MOCK_DB.settings.push({ SettingKey: payload.SettingKey, SettingValue: payload.SettingValue });
+                saveMockDB();
                 return { success: true };
 
             case 'getUsers': return MOCK_DB.users;
@@ -137,6 +158,7 @@ export async function apiCall(action, payload = {}) {
                     IsActive: true
                 };
                 MOCK_DB.users.push(newUser);
+                saveMockDB();
                 return { success: true, UserID: newUser.UserID };
 
             case 'updateUser':
@@ -147,6 +169,7 @@ export async function apiCall(action, payload = {}) {
                     if (payload.updates.Role) MOCK_DB.users[userIdx].Role = payload.updates.Role;
                     if (payload.updates.PasswordHash) MOCK_DB.users[userIdx].PasswordHash = payload.updates.PasswordHash;
                 }
+                saveMockDB();
                 return { success: true };
 
             case 'deactivateUser':
@@ -154,6 +177,7 @@ export async function apiCall(action, payload = {}) {
                 if (userIdx2 > -1) {
                     MOCK_DB.users[userIdx2].IsActive = false;
                 }
+                saveMockDB();
                 return { success: true };
             case 'getCustomers': return MOCK_DB.customers;
             case 'getCustomerById': {
@@ -179,16 +203,19 @@ export async function apiCall(action, payload = {}) {
                     rem["Status (Pending/Dismissed/Completed)"] = payload.Status;
                     rem.Status = payload.Status;
                 }
+                saveMockDB();
                 return { success: true };
 
             case 'updateLead':
                 const led = MOCK_DB.leads.find(l => l.LeadID === payload.LeadID);
                 if (led) Object.assign(led, payload);
+                saveMockDB();
                 return { success: true };
 
             case 'updateOrderStatus':
                 const ord = MOCK_DB.orders.find(o => o.OrderID === payload.OrderID);
                 if (ord) ord.Status = payload.Status;
+                saveMockDB();
                 return { success: true };
 
             case 'createLead':
@@ -220,11 +247,13 @@ export async function apiCall(action, payload = {}) {
                     RequirementTimeline: payload.RequirementTimeline || ''
                 };
                 MOCK_DB.leads.unshift(newLead);
+                saveMockDB();
                 return { success: true, LeadID: newLead.LeadID, CustomerID: mockCustID };
 
             case 'createCustomer':
                 const newCust = { CustomerID: `CUS-${Date.now()}`, ...payload };
                 MOCK_DB.customers.unshift(newCust);
+                saveMockDB();
                 return { success: true };
 
             case 'getProducts': return MOCK_DB.products;
@@ -239,18 +268,21 @@ export async function apiCall(action, payload = {}) {
                     CreatedAt: new Date().toISOString()
                 };
                 MOCK_DB.products.push(p);
+                saveMockDB();
                 return { success: true, ProductID: p.ProductID };
             }
 
             case 'updateProduct': {
                 const idx = MOCK_DB.products.findIndex(p => p.ProductID === payload.ProductID);
                 if (idx > -1) Object.assign(MOCK_DB.products[idx], payload.updates);
+                saveMockDB();
                 return { success: true };
             }
 
             case 'deleteProduct': {
                 const idx = MOCK_DB.products.findIndex(p => p.ProductID === payload.ProductID);
                 if (idx > -1) MOCK_DB.products.splice(idx, 1);
+                saveMockDB();
                 return { success: true };
             }
 
