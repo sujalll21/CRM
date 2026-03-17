@@ -11,6 +11,7 @@ function createInitialMockDB() {
         orders: [],
         payments: [],
         reminders: [],
+        products: [],
         settings: [
             { SettingKey: 'PriceApprovalThreshold', SettingValue: '3650' },
             { SettingKey: 'CreditApprovalThresholdDays', SettingValue: '45' },
@@ -209,6 +210,33 @@ export async function apiCall(action, payload = {}) {
                 MOCK_DB.customers.unshift(newCust);
                 return { success: true };
 
+            case 'getProducts': return MOCK_DB.products;
+
+            case 'createProduct': {
+                const p = {
+                    ProductID: `PRD-${Date.now()}`,
+                    ProductName: payload.ProductName,
+                    Description: payload.Description || '',
+                    Unit: payload.Unit || '',
+                    IsActive: true,
+                    CreatedAt: new Date().toISOString()
+                };
+                MOCK_DB.products.push(p);
+                return { success: true, ProductID: p.ProductID };
+            }
+
+            case 'updateProduct': {
+                const idx = MOCK_DB.products.findIndex(p => p.ProductID === payload.ProductID);
+                if (idx > -1) Object.assign(MOCK_DB.products[idx], payload.updates);
+                return { success: true };
+            }
+
+            case 'deleteProduct': {
+                const idx = MOCK_DB.products.findIndex(p => p.ProductID === payload.ProductID);
+                if (idx > -1) MOCK_DB.products.splice(idx, 1);
+                return { success: true };
+            }
+
             default:
                 return { success: true }; // catch all pass
         }
@@ -300,3 +328,9 @@ export const getDashboardStats = () => apiCall('getDashboardStats');
 // Settings
 export const getSettings = () => apiCall('getSettings');
 export const updateSetting = (key, value) => apiCall('updateSetting', { SettingKey: key, SettingValue: value });
+
+// Products
+export const getProducts = () => apiCall('getProducts');
+export const createProduct = (data) => apiCall('createProduct', data);
+export const updateProduct = (id, data) => apiCall('updateProduct', { ProductID: id, updates: data });
+export const deleteProduct = (id) => apiCall('deleteProduct', { ProductID: id });

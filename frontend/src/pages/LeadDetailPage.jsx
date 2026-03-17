@@ -6,7 +6,8 @@ import {
     getSettings, getUsers, createInteraction, updateLead,
     createQuotation, updateQuotation, approveQuotation,
     createOrder, updateOrderStatus,
-    createPayment, updatePayment, approveCredit
+    createPayment, updatePayment, approveCredit,
+    getProducts
 } from '../api/apiService';
 import {
     ArrowLeft, Phone, Mail, MapPin, Building2, Calendar, FileText,
@@ -30,6 +31,7 @@ export default function LeadDetailPage() {
     const [payment, setPayment] = useState(null);
     const [settings, setSettings] = useState({});
     const [users, setUsers] = useState([]);
+    const [products, setProducts] = useState([]);
 
     // UI State
     const [activeTab, setActiveTab] = useState('interactions');
@@ -43,6 +45,7 @@ export default function LeadDetailPage() {
 
     useEffect(() => {
         fetchData();
+        getProducts().then(setProducts).catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
@@ -238,6 +241,7 @@ export default function LeadDetailPage() {
 
     // --- Order Form ---
     const [ordForm, setOrdForm] = useState({
+        ProductOrdered: '',
         OrderQuantity: '',
         Unit: 'Cubic Meters',
         OrderDate: new Date().toISOString().split('T')[0],
@@ -250,6 +254,7 @@ export default function LeadDetailPage() {
                 LeadID: id,
                 CustomerID: customer.CustomerID,
                 QuotationID: quotation ? quotation.QuotationID : '',
+                ProductOrdered: ordForm.ProductOrdered,
                 OrderQuantity: `${ordForm.OrderQuantity} ${ordForm.Unit}`,
                 DispatchDate: ordForm.DispatchSchedule,
                 DispatchSchedule: ordForm.DispatchSchedule,
@@ -624,6 +629,12 @@ export default function LeadDetailPage() {
                                     </div>
 
                                     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8">
+                                        {order.ProductOrdered && (
+                                            <div className="sm:col-span-2">
+                                                <p className="text-sm text-gray-500 font-medium mb-1">Product Ordered</p>
+                                                <p className="font-bold text-gray-900">{order.ProductOrdered}</p>
+                                            </div>
+                                        )}
                                         <div>
                                             <p className="text-sm text-gray-500 font-medium mb-1">Quantity</p>
                                             <p className="font-bold text-gray-900 text-lg">{order.OrderQuantity}</p>
@@ -841,6 +852,15 @@ export default function LeadDetailPage() {
                             <button type="button" onClick={() => setIsOrderModalOpen(false)} className="text-gray-400 hover:text-gray-700"><X size={20} /></button>
                         </div>
                         <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-1">Product Ordered</label>
+                                <select value={ordForm.ProductOrdered} onChange={e => setOrdForm({ ...ordForm, ProductOrdered: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-primary focus:border-primary">
+                                    <option value="">Select product...</option>
+                                    {products.map(p => (
+                                        <option key={p.ProductID} value={p.ProductName}>{p.ProductName}</option>
+                                    ))}
+                                </select>
+                            </div>
                             <div className="flex gap-4">
                                 <div className="flex-1">
                                     <label className="block text-sm font-bold text-gray-700 mb-1">Quantity *</label>

@@ -21,6 +21,7 @@ import PaymentsPage from './pages/PaymentsPage';
 import RemindersPage from './pages/RemindersPage';
 import SettingsPage from './pages/SettingsPage';
 import UsersPage from './pages/UsersPage';
+import ProductsPage from './pages/ProductsPage';
 
 import InstallPrompt from './components/common/InstallPrompt';
 
@@ -149,6 +150,7 @@ export default function App() {
                   <Route path="/payments" element={<PaymentsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/users" element={<UsersPage />} />
+                  <Route path="/products" element={<ProductsPage />} />
                 </Route>
 
               </Route>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getLeads, getCustomers, getUsers, createLead, updateLead } from '../api/apiService';
+import { getLeads, getCustomers, getUsers, createLead, updateLead, getProducts } from '../api/apiService';
 import { getVisibleLeads } from '../utils/permissions';
 import { useSyncData } from '../hooks/useSyncData';
 import {
@@ -20,6 +20,7 @@ export default function LeadsPage() {
     const [leads, setLeads] = useState([]);
     const [customers, setCustomers] = useState([]);
     const [users, setUsers] = useState([]);
+    const [products, setProducts] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -48,6 +49,7 @@ export default function LeadsPage() {
         LeadSource: '',
         AdName: '',
         CampaignName: '',
+        ProductRequired: '',
         Quantity: '',
         Unit: 'Cubic Meters',
         RequirementTimeline: '',
@@ -71,16 +73,18 @@ export default function LeadsPage() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [leadsRes, custsRes, usersRes] = await Promise.all([
+            const [leadsRes, custsRes, usersRes, productsRes] = await Promise.all([
                 getLeads(isAdmin ? {} : { assignedUser: user?.UserID }),
                 getCustomers(isAdmin ? {} : { staffID: user?.UserID }),
-                getUsers()
+                getUsers(),
+                getProducts()
             ]);
             // Apply permission-based filtering
             const filteredLeads = getVisibleLeads(leadsRes, user);
             setLeads(filteredLeads);
             setCustomers(custsRes);
             setUsers(usersRes);
+            setProducts(productsRes);
         } catch (err) {
             setError('Failed to load leads data.');
         } finally {
@@ -236,6 +240,7 @@ export default function LeadsPage() {
                 LeadSource: formData.LeadSource,
                 AdName: formData.AdName,
                 CampaignName: formData.CampaignName,
+                ProductRequired: formData.ProductRequired,
                 QuantityRequired: formData.Quantity ? `${formData.Quantity} ${formData.Unit}` : '',
                 RequirementTimeline: formData.RequirementTimeline
             };
@@ -269,7 +274,7 @@ export default function LeadsPage() {
             setModalStep(1);
             setFormData({
                 CustomerName: '', Phone: '', Email: '', CompanyName: '', City: '', GSTNumber: '', existingCustomerID: null,
-                LeadSource: '', AdName: '', CampaignName: '', Quantity: '', Unit: 'Cubic Meters', RequirementTimeline: '', AssignedUserID: user?.UserID || '',
+                LeadSource: '', AdName: '', CampaignName: '', ProductRequired: '', Quantity: '', Unit: 'Cubic Meters', RequirementTimeline: '', AssignedUserID: user?.UserID || '',
                 Feedback: '', Remark1: '', Remark2: '', NextFollowUpDate: ''
             });
 
@@ -561,6 +566,7 @@ export default function LeadsPage() {
                                     <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 text-xs uppercase tracking-wider">
                                         <th className="px-6 py-4 font-semibold">Customer</th>
                                         <th className="px-6 py-4 font-semibold">Source</th>
+                                        <th className="px-6 py-4 font-semibold">Product</th>
                                         <th className="px-6 py-4 font-semibold">Status</th>
                                         {isAdmin && <th className="px-6 py-4 font-semibold">Assigned To</th>}
                                         <th className="px-6 py-4 font-semibold">Created / Ref</th>
@@ -589,6 +595,11 @@ export default function LeadsPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <p className="text-sm font-medium text-gray-900">{lead['LeadSource (Phone/Instagram/Facebook/Walk-in)']}</p>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <p className="text-sm text-gray-700">
+                                                        {lead['ProductRequired'] || lead['ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)'] || <span className="text-gray-300 italic text-xs">—</span>}
+                                                    </p>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="relative group inline-block">
@@ -812,6 +823,16 @@ export default function LeadsPage() {
                                             </div>
                                         </div>
                                     )}
+
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-700 mb-1">Product Required <span className="text-gray-400 font-normal ml-1">(Optional)</span></label>
+                                        <select name="ProductRequired" value={formData.ProductRequired} onChange={handleInputChange} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary">
+                                            <option value="">Select product...</option>
+                                            {products.map(product => (
+                                                <option key={product.ProductID} value={product.ProductName}>{product.ProductName}</option>
+                                            ))}
+                                        </select>
+                                    </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>

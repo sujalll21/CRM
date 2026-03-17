@@ -71,6 +71,11 @@ function handleRequest(e, method) {
 
       case 'getDashboardStats': result = handleGetDashboardStats(params); break;
 
+      case 'getProducts': result = handleGetProducts(params); break;
+      case 'createProduct': result = handleCreateProduct(params); break;
+      case 'updateProduct': result = handleUpdateProduct(params); break;
+      case 'deleteProduct': result = handleDeleteProduct(params); break;
+
       default:
         result = { success: false, message: 'Invalid or missing action' };
     }
@@ -623,6 +628,44 @@ function handleGetDashboardStats(p) {
   stat.leadsByStatus = Object.keys(statuses).map(k => ({ status: k, count: statuses[k] }));
 
   return { success: true, data: stat };
+}
+
+// --- PRODUCTS ---
+function handleGetProducts(p) {
+  return { success: true, data: getSheetData('PRODUCTS') };
+}
+
+function handleCreateProduct(p) {
+  const prod = {
+    ProductID: generateID("PRD"),
+    ProductName: p.ProductName,
+    Description: p.Description || '',
+    Unit: p.Unit || '',
+    IsActive: true,
+    CreatedAt: new Date().toISOString()
+  };
+  appendRow('PRODUCTS', prod);
+  return { success: true, data: prod };
+}
+
+function handleUpdateProduct(p) {
+  updateRow('PRODUCTS', 'ProductID', p.ProductID, p.updates);
+  return { success: true };
+}
+
+function handleDeleteProduct(p) {
+  const sheet = getDb().getSheetByName('PRODUCTS');
+  if (!sheet) return { success: false, message: 'PRODUCTS sheet not found' };
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  const idIndex = headers.indexOf('ProductID');
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][idIndex] === p.ProductID) {
+      sheet.deleteRow(i + 1);
+      return { success: true };
+    }
+  }
+  return { success: false, message: 'Product not found' };
 }
 
 // --- SEEDER ---

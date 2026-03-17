@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useReminders } from '../../context/ReminderContext';
-import { LayoutDashboard, Users, Building2, FileText, ShoppingCart, CreditCard, Bell, Settings, UserCog, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Users, Building2, FileText, ShoppingCart, CreditCard, Bell, Settings, UserCog, LogOut, X, Package } from 'lucide-react';
 
 export default function Sidebar({ isMobileMenuOpen, closeMobileMenu }) {
     const { user, isAdmin, isManager, isStaff, logout } = useAuth();
@@ -17,7 +17,8 @@ export default function Sidebar({ isMobileMenuOpen, closeMobileMenu }) {
         { name: 'Payments', path: '/payments', icon: CreditCard, roles: ['Admin'] },
         { name: 'Reminders', path: '/reminders', icon: Bell, roles: ['Admin', 'Manager', 'Staff', 'User'], badge: unreadCount },
         { name: 'Settings', path: '/settings', icon: Settings, roles: ['Admin'] },
-        { name: 'Users', path: '/users', icon: UserCog, roles: ['Admin'] }
+        { name: 'Users', path: '/users', icon: UserCog, roles: ['Admin'] },
+        { name: 'Products', path: '/products', icon: Package, roles: ['Admin'] }
     ];
 
     // Filter items based on user role

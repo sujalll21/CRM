@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getOrders, getCustomers, updateOrderStatus } from '../api/apiService';
-import { ShoppingCart, CheckCircle2, ChevronDown, PackageSearch } from 'lucide-react';
+import { getOrders, getCustomers, updateOrderStatus, getProducts } from '../api/apiService';
+import { ShoppingCart, CheckCircle2, ChevronDown, PackageSearch, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function OrdersPage() {
     const { user, isAdmin } = useAuth();
     const [orders, setOrders] = useState([]);
     const [customers, setCustomers] = useState([]);
+    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const [statusFilter, setStatusFilter] = useState('All');
@@ -20,7 +21,7 @@ export default function OrdersPage() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [oRes, cRes] = await Promise.all([getOrders(), getCustomers()]);
+            const [oRes, cRes, pRes] = await Promise.all([getOrders(), getCustomers(), getProducts()]);
 
             // Filter if not admin
             if (!isAdmin) {
@@ -29,6 +30,7 @@ export default function OrdersPage() {
                 setOrders(oRes);
             }
             setCustomers(cRes);
+            setProducts(pRes);
         } catch (e) {
             console.error(e);
         } finally {
@@ -79,7 +81,7 @@ export default function OrdersPage() {
                             <tr>
                                 <th className="px-6 py-4 font-semibold">Order ID</th>
                                 <th className="px-6 py-4 font-semibold">Customer</th>
-                                <th className="px-6 py-4 font-semibold">Quantity</th>
+                                <th className="px-6 py-4 font-semibold">Product & Qty</th>
                                 <th className="px-6 py-4 font-semibold">Schedule</th>
                                 <th className="px-6 py-4 font-semibold">Status Update</th>
                                 <th className="px-6 py-4 font-semibold text-right">Actions</th>
@@ -98,7 +100,8 @@ export default function OrdersPage() {
                                             <p className="text-xs text-gray-500">{c?.CompanyName}</p>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <p className="text-xs font-bold text-primary">{o.OrderQuantity}</p>
+                                            {o.ProductOrdered && <p className="text-sm font-bold text-gray-800 flex items-center gap-1"><Package size={14} className="text-primary" />{o.ProductOrdered}</p>}
+                                            <p className="text-xs font-bold text-primary mt-0.5">{o.OrderQuantity}</p>
                                         </td>
                                         <td className="px-6 py-4 text-gray-600 text-xs">
                                             <div><span className="font-bold text-gray-500">Ordered:</span> {new Date(o.OrderDate).toLocaleDateString()}</div>
@@ -126,7 +129,7 @@ export default function OrdersPage() {
                                     </tr>
                                 )
                             })}
-                            {filtered.length === 0 && <tr><td colSpan={5} className="text-center py-8 text-gray-500">No orders found.</td></tr>}
+                            {filtered.length === 0 && <tr><td colSpan={6} className="text-center py-8 text-gray-500">No orders found.</td></tr>}
                         </tbody>
                     </table>
                 </div>
