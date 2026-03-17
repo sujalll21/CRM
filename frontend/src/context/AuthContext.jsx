@@ -34,6 +34,15 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
+    const normalizeRole = (role) => {
+        if (!role) return 'Staff';
+        const r = role.trim().toLowerCase();
+        if (r === 'admin') return 'Admin';
+        if (r === 'manager') return 'Manager';
+        if (r === 'staff') return 'Staff';
+        return role;
+    };
+
     const login = async (email, password) => {
         try {
             const response = await apiLogin(email, password);
@@ -42,12 +51,13 @@ export const AuthProvider = ({ children }) => {
                 throw new Error(response.error || "Login failed");
             }
 
+            const rawRole = response.user.Role || response.user['Role (Admin/Staff)'];
             const userData = {
                 token: response.token,
                 UserID: response.user.UserID,
                 FullName: response.user.FullName,
                 Email: response.user.Email,
-                Role: response.user.Role || response.user['Role (Admin/Staff)']
+                Role: normalizeRole(rawRole)
             };
 
             setUser(userData);
