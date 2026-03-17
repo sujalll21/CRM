@@ -47,11 +47,28 @@ export async function apiCall(action, payload = {}) {
 
         switch (action) {
             case 'login': {
-                const user = MOCK_DB.users.find(u => u.Email === payload.email);
+                const DEFAULT_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || 'mcciaexplore@gmail.com';
+                const DEFAULT_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'mccia@123';
+
+                // Check registered users first
+                const user = MOCK_DB.users.find(u => u.Email.toLowerCase() === payload.email.toLowerCase());
                 if (user && user.Password === payload.password) {
                     return { success: true, token: 'mock-token-' + user.UserID, user };
                 }
-                return { success: false, error: 'Invalid email or password. Please configure your backend.' };
+
+                // Fallback to hardcoded default admin credentials
+                if (payload.email.toLowerCase() === DEFAULT_EMAIL.toLowerCase() && payload.password === DEFAULT_PASSWORD) {
+                    const defaultAdmin = {
+                        UserID: 'USR-DEFAULT',
+                        FullName: 'Admin',
+                        Email: DEFAULT_EMAIL,
+                        Role: 'Admin',
+                        IsActive: true
+                    };
+                    return { success: true, token: 'mock-token-USR-DEFAULT', user: defaultAdmin };
+                }
+
+                return { success: false, error: 'Invalid email or password.' };
             }
 
             case 'setup': {
