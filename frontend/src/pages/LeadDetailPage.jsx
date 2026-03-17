@@ -238,7 +238,6 @@ export default function LeadDetailPage() {
 
     // --- Order Form ---
     const [ordForm, setOrdForm] = useState({
-        ProductOrdered: lead ? lead['ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)']?.split(',')[0] : '',
         OrderQuantity: '',
         Unit: 'Cubic Meters',
         OrderDate: new Date().toISOString().split('T')[0],
@@ -251,7 +250,6 @@ export default function LeadDetailPage() {
                 LeadID: id,
                 CustomerID: customer.CustomerID,
                 QuotationID: quotation ? quotation.QuotationID : '',
-                ProductOrdered: ordForm.ProductOrdered,
                 OrderQuantity: `${ordForm.OrderQuantity} ${ordForm.Unit}`,
                 DispatchDate: ordForm.DispatchSchedule,
                 DispatchSchedule: ordForm.DispatchSchedule,
@@ -627,10 +625,6 @@ export default function LeadDetailPage() {
 
                                     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8">
                                         <div>
-                                            <p className="text-sm text-gray-500 font-medium mb-1">Product Ordered</p>
-                                            <p className="font-bold text-gray-900 text-lg">{order.ProductOrdered}</p>
-                                        </div>
-                                        <div>
                                             <p className="text-sm text-gray-500 font-medium mb-1">Quantity</p>
                                             <p className="font-bold text-gray-900 text-lg">{order.OrderQuantity}</p>
                                         </div>
@@ -847,15 +841,6 @@ export default function LeadDetailPage() {
                             <button type="button" onClick={() => setIsOrderModalOpen(false)} className="text-gray-400 hover:text-gray-700"><X size={20} /></button>
                         </div>
                         <div className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-1">Product Ordered *</label>
-                                <select value={ordForm.ProductOrdered} onChange={e => setOrdForm({ ...ordForm, ProductOrdered: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-primary focus:border-primary" required>
-                                    <option value="">Select Product...</option>
-                                    <option value="AAC Blocks">AAC Blocks</option>
-                                    <option value="Citabond Mortar">Citabond Mortar</option>
-                                    <option value="Kavach Plaster">Kavach Plaster</option>
-                                </select>
-                            </div>
                             <div className="flex gap-4">
                                 <div className="flex-1">
                                     <label className="block text-sm font-bold text-gray-700 mb-1">Quantity *</label>

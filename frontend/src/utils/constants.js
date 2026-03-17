@@ -1,6 +1,5 @@
 export const LEAD_SOURCES = ['Phone', 'Instagram', 'Facebook', 'Walk-in'];
 export const LEAD_STATUSES = ['New', 'Contacted', 'Quoted', 'Negotiating', 'Won', 'Lost'];
-export const PRODUCTS = ['AAC Blocks', 'Citabond Mortar', 'Kavach Plaster'];
 export const FEEDBACK_OPTIONS = [
     'Call not received',
     'Spoke with customer',

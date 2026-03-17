@@ -5,7 +5,7 @@ import { getLeads, getCustomers, getUsers, createLead, updateLead } from '../api
 import { getVisibleLeads } from '../utils/permissions';
 import { useSyncData } from '../hooks/useSyncData';
 import {
-    Search, Filter, Plus, User, Phone, Building2, Package, MapPin, Tag,
+    Search, Filter, Plus, User, Phone, Building2, MapPin, Tag,
     Calendar, MessageSquare, ChevronDown, ChevronRight, X, AlertCircle, CheckCircle2,
     ChevronLeft, Upload, RefreshCw
 } from 'lucide-react';
@@ -48,7 +48,6 @@ export default function LeadsPage() {
         LeadSource: '',
         AdName: '',
         CampaignName: '',
-        ProductRequired: [],
         Quantity: '',
         Unit: 'Cubic Meters',
         RequirementTimeline: '',
@@ -140,15 +139,8 @@ export default function LeadsPage() {
     // Modal Handlers
     // -------------------------
     const handleInputChange = (e) => {
-        const { name, value, type, checked } = e.target;
-        if (name === 'ProductRequired') {
-            let current = [...formData.ProductRequired];
-            if (checked) current.push(value);
-            else current = current.filter(item => item !== value);
-            setFormData({ ...formData, ProductRequired: current });
-        } else {
-            setFormData({ ...formData, [name]: value });
-        }
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: value });
 
         if (formErrors[name]) {
             setFormErrors({ ...formErrors, [name]: null });
@@ -193,7 +185,6 @@ export default function LeadsPage() {
     const validateStep2 = () => {
         let errors = {};
         if (!formData.LeadSource) errors.LeadSource = "Lead Source is required";
-        if (formData.ProductRequired.length === 0) errors.ProductRequired = "Select at least one product";
 
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
@@ -245,7 +236,6 @@ export default function LeadsPage() {
                 LeadSource: formData.LeadSource,
                 AdName: formData.AdName,
                 CampaignName: formData.CampaignName,
-                ProductRequired: formData.ProductRequired.join(', '),
                 QuantityRequired: formData.Quantity ? `${formData.Quantity} ${formData.Unit}` : '',
                 RequirementTimeline: formData.RequirementTimeline
             };
@@ -279,7 +269,7 @@ export default function LeadsPage() {
             setModalStep(1);
             setFormData({
                 CustomerName: '', Phone: '', Email: '', CompanyName: '', City: '', GSTNumber: '', existingCustomerID: null,
-                LeadSource: '', AdName: '', CampaignName: '', ProductRequired: [], Quantity: '', Unit: 'Cubic Meters', RequirementTimeline: '', AssignedUserID: user?.UserID || '',
+                LeadSource: '', AdName: '', CampaignName: '', Quantity: '', Unit: 'Cubic Meters', RequirementTimeline: '', AssignedUserID: user?.UserID || '',
                 Feedback: '', Remark1: '', Remark2: '', NextFollowUpDate: ''
             });
 
@@ -480,7 +470,6 @@ export default function LeadsPage() {
                                                         LeadSource: lead.LeadSource || 'Phone',
                                                         AdName: '',
                                                         CampaignName: '',
-                                                        ProductRequired: lead.ProductRequired || 'AAC Blocks',
                                                         QuantityRequired: '',
                                                         RequirementTimeline: 'Not Sure',
                                                         ContactPerson: lead.ContactPerson || '',
@@ -571,7 +560,7 @@ export default function LeadsPage() {
                                 <thead>
                                     <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 text-xs uppercase tracking-wider">
                                         <th className="px-6 py-4 font-semibold">Customer</th>
-                                        <th className="px-6 py-4 font-semibold">Product & Source</th>
+                                        <th className="px-6 py-4 font-semibold">Source</th>
                                         <th className="px-6 py-4 font-semibold">Status</th>
                                         {isAdmin && <th className="px-6 py-4 font-semibold">Assigned To</th>}
                                         <th className="px-6 py-4 font-semibold">Created / Ref</th>
@@ -599,8 +588,7 @@ export default function LeadsPage() {
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <p className="text-sm font-medium text-gray-900">{lead['ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)']}</p>
-                                                    <p className="text-xs text-gray-500 mt-1">{lead['LeadSource (Phone/Instagram/Facebook/Walk-in)']}</p>
+                                                    <p className="text-sm font-medium text-gray-900">{lead['LeadSource (Phone/Instagram/Facebook/Walk-in)']}</p>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="relative group inline-block">
@@ -666,12 +654,8 @@ export default function LeadsPage() {
                                         </span>
                                     </div>
 
-                                    <div className="bg-gray-50 rounded-lg p-3 mb-4 flex divide-x divide-gray-200 text-sm">
-                                        <div className="flex-1 pr-3">
-                                            <p className="text-xs text-gray-400 mb-1">Product</p>
-                                            <p className="font-medium text-gray-800 line-clamp-1">{lead['ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)']}</p>
-                                        </div>
-                                        <div className="flex-1 pl-3">
+                                    <div className="bg-gray-50 rounded-lg p-3 mb-4 flex text-sm">
+                                        <div className="flex-1">
                                             <p className="text-xs text-gray-400 mb-1">Source</p>
                                             <p className="font-medium text-gray-800">{lead['LeadSource (Phone/Instagram/Facebook/Walk-in)']}</p>
                                         </div>
@@ -828,19 +812,6 @@ export default function LeadsPage() {
                                             </div>
                                         </div>
                                     )}
-
-                                    <div className={`p-4 rounded-lg border ${formErrors.ProductRequired ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
-                                        <label className="block text-sm font-bold text-gray-700 mb-3">Product Required <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                            {['AAC Blocks', 'Citabond Mortar', 'Kavach Plaster'].map((prod) => (
-                                                <label key={prod} className={`flex items-center gap-2 p-3 rounded border cursor-pointer transition-colors ${formData.ProductRequired.includes(prod) ? 'bg-blue-50 border-primary shadow-sm' : 'bg-white border-gray-200 hover:bg-gray-50'}`}>
-                                                    <input type="checkbox" name="ProductRequired" value={prod} checked={formData.ProductRequired.includes(prod)} onChange={handleInputChange} className="w-4 h-4 text-primary rounded ring-primary" />
-                                                    <span className="text-sm font-medium text-gray-800">{prod}</span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                        {formErrors.ProductRequired && <p className="text-xs text-red-500 mt-2">{formErrors.ProductRequired}</p>}
-                                    </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>

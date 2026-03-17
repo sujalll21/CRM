@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getOrders, getCustomers, updateOrderStatus } from '../api/apiService';
-import { ShoppingCart, CheckCircle2, ChevronDown, PackageSearch, Package } from 'lucide-react';
+import { ShoppingCart, CheckCircle2, ChevronDown, PackageSearch } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function OrdersPage() {
@@ -79,7 +79,7 @@ export default function OrdersPage() {
                             <tr>
                                 <th className="px-6 py-4 font-semibold">Order ID</th>
                                 <th className="px-6 py-4 font-semibold">Customer</th>
-                                <th className="px-6 py-4 font-semibold">Product & Qty</th>
+                                <th className="px-6 py-4 font-semibold">Quantity</th>
                                 <th className="px-6 py-4 font-semibold">Schedule</th>
                                 <th className="px-6 py-4 font-semibold">Status Update</th>
                                 <th className="px-6 py-4 font-semibold text-right">Actions</th>
@@ -98,8 +98,7 @@ export default function OrdersPage() {
                                             <p className="text-xs text-gray-500">{c?.CompanyName}</p>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <p className="font-medium text-gray-900 flex items-center gap-1"><Package size={14} className="text-gray-400" /> {o.ProductOrdered}</p>
-                                            <p className="text-xs font-bold text-primary mt-0.5">{o.OrderQuantity}</p>
+                                            <p className="text-xs font-bold text-primary">{o.OrderQuantity}</p>
                                         </td>
                                         <td className="px-6 py-4 text-gray-600 text-xs">
                                             <div><span className="font-bold text-gray-500">Ordered:</span> {new Date(o.OrderDate).toLocaleDateString()}</div>
@@ -127,7 +126,7 @@ export default function OrdersPage() {
                                     </tr>
                                 )
                             })}
-                            {filtered.length === 0 && <tr><td colSpan={6} className="text-center py-8 text-gray-500">No orders found.</td></tr>}
+                            {filtered.length === 0 && <tr><td colSpan={5} className="text-center py-8 text-gray-500">No orders found.</td></tr>}
                         </tbody>
                     </table>
                 </div>
