@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gradient-to-b from-slate-50 to-blue-50 text-gray-800 min-h-screen;
+  }
+}
+
+@layer base {
+  button, input, select, textarea {
+    @apply min-h-[44px];
+  }
+}
+
+@layer components {
+  /* Clean gradient cards */
+  .card-clean {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300;
+  }
+
+  .card-gradient {
+    @apply bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 rounded-xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300;
+  }
+
+  /* Pastel gradient backgrounds */
+  .bg-pastel-blue {
+    @apply bg-gradient-to-br from-blue-50 to-blue-100/50;
+  }
+
+  .bg-pastel-purple {
+    @apply bg-gradient-to-br from-purple-50 to-purple-100/50;
+  }
+
+  .bg-pastel-green {
+    @apply bg-gradient-to-br from-emerald-50 to-emerald-100/50;
+  }
+
+  /* Minimal glass effect - light and clean */
+  .glass-light {
+    @apply bg-white/80 backdrop-blur-sm border border-white/60 rounded-xl;
+  }
+
+  /* Gradient text for headings */
+  .text-gradient {
+    @apply bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent;
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  /* Premium button */
+  .btn-premium {
+    @apply px-6 py-2.5 rounded-lg font-semibold text-white bg-gradient-to-r from-blue-500 to-blue-600 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-2.5 rounded-lg font-semibold text-gray-700 bg-white border border-gray-200 shadow-sm hover:shadow-md hover:bg-gray-50 transition-all duration-300;
+  }
+
+  /* Input styles */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  select,
+  textarea {
+    @apply bg-white border border-gray-200 text-gray-900 placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200;
+  }
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(229, 231, 235, 0.5);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #2563eb, #7c3aed);
+}
