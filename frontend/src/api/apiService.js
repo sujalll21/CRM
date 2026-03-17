@@ -231,7 +231,7 @@ export async function apiCall(action, payload = {}) {
                     CustomerID: mockCustID,
                     CreatedAt: payload.ImportedDate || new Date().toISOString(),
                     "LeadStatus (New/Contacted/Quoted/Negotiating/Won/Lost)": leadStatus,
-                    "ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)": payload.ProductRequired || '',
+                    "ProductRequired": payload.ProductRequired || '',
                     "LeadSource (Phone/Instagram/Facebook/Walk-in)": payload.LeadSource || '',
                     AssignedUserID: payload.AssignedUserID || '',
                     ContactPerson: payload.ContactPerson || '',

@@ -308,7 +308,7 @@ function handleCreateLead(p) {
     "LeadSource (Phone/Instagram/Facebook/Walk-in)": p.LeadSource,
     AdName: p.AdName || '',
     CampaignName: p.CampaignName || '',
-    "ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)": p.ProductRequired,
+    "ProductRequired": p.ProductRequired,
     QuantityRequired: p.QuantityRequired,
     RequirementTimeline: p.RequirementTimeline,
     "LeadStatus (New/Contacted/Quoted/Negotiating/Won/Lost)": importedStatus,
@@ -684,7 +684,7 @@ function setupSheets() {
     ],
     'LEADS': [
       'LeadID', 'CustomerID', 'LeadSource (Phone/Instagram/Facebook/Walk-in)',
-      'AdName', 'CampaignName', 'ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)',
+      'AdName', 'CampaignName', 'ProductRequired',
       'QuantityRequired', 'RequirementTimeline',
       'LeadStatus (New/Contacted/Quoted/Negotiating/Won/Lost)',
       'AssignedUserID', 'ContactPerson', 'Region', 'Remark1', 'Remark2',

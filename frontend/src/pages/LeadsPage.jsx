@@ -598,7 +598,7 @@ export default function LeadsPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <p className="text-sm text-gray-700">
-                                                        {lead['ProductRequired'] || lead['ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)'] || <span className="text-gray-300 italic text-xs">—</span>}
+                                                        {lead['ProductRequired'] || <span className="text-gray-300 italic text-xs">—</span>}
                                                     </p>
                                                 </td>
                                                 <td className="px-6 py-4">
