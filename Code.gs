@@ -668,6 +668,110 @@ function handleDeleteProduct(p) {
   return { success: false, message: 'Product not found' };
 }
 
+// --- SHEET SETUP ---
+// Run this function ONCE from the Apps Script editor to create all sheets and columns
+function setupSheets() {
+  var ss = getDb();
+
+  var sheets = {
+    'USERS': [
+      'UserID', 'FullName', 'Email', 'Phone', 'Role (Admin/Staff)',
+      'PasswordHash', 'IsActive', 'CreatedAt', 'LastLogin'
+    ],
+    'CUSTOMERS': [
+      'CustomerID', 'CustomerName', 'Phone', 'Email', 'CompanyName',
+      'City', 'GSTNumber', 'AssignedUserID', 'CreatedAt', 'UpdatedAt'
+    ],
+    'LEADS': [
+      'LeadID', 'CustomerID', 'LeadSource (Phone/Instagram/Facebook/Walk-in)',
+      'AdName', 'CampaignName', 'ProductRequired (AAC Blocks/Citabond Mortar/Kavach Plaster)',
+      'QuantityRequired', 'RequirementTimeline',
+      'LeadStatus (New/Contacted/Quoted/Negotiating/Won/Lost)',
+      'AssignedUserID', 'ContactPerson', 'Region', 'Remark1', 'Remark2',
+      'OrderFlag', 'OrderValue', 'PaymentStatus', 'CreatedAt', 'UpdatedAt'
+    ],
+    'INTERACTIONS': [
+      'InteractionID', 'LeadID', 'CustomerID', 'InteractionDate',
+      'Type (Call/Email/Visit/WhatsApp)',
+      'Feedback (Call not received/Spoke with customer/Details shared/Waiting for approval/Other)',
+      'Remark1', 'Remark2', 'NextFollowUpDate',
+      'FollowUpStatus (Pending/Completed)', 'CreatedByUserID', 'CreatedAt'
+    ],
+    'QUOTATIONS': [
+      'QuotationID', 'LeadID', 'CustomerID',
+      'QuotationAsked (Yes/No)', 'QuotationSent (Yes/No)',
+      'QuotationDate', 'QuotedPrice', 'QuotedPricePerUnit', 'Unit',
+      'DriveFileURL', 'Notes',
+      'ApprovalStatus (NotRequired/PendingApproval/Approved/Rejected)',
+      'ApprovedByUserID', 'CreatedAt', 'UpdatedAt'
+    ],
+    'ORDERS': [
+      'OrderID', 'LeadID', 'CustomerID', 'QuotationID', 'ProductOrdered',
+      'OrderQuantity', 'OrderDate',
+      'OrderStatus (Pending/Confirmed/Dispatched/Delivered/Cancelled)',
+      'DispatchDate', 'DispatchSchedule', 'ThankyouEmailSent (Yes/No)',
+      'AssignedUserID', 'CreatedAt', 'UpdatedAt'
+    ],
+    'PAYMENTS': [
+      'PaymentID', 'OrderID', 'CustomerID', 'InvoiceNumber',
+      'TotalAmount', 'PaidAmount', 'OutstandingAmount',
+      'PaymentStatus (Pending/Partial/Paid)', 'CreditPeriodDays', 'DueDate',
+      'PaymentReceivedDate',
+      'CreditApprovalStatus (NotRequired/PendingApproval/Approved/Rejected)',
+      'ApprovedByUserID', 'ThankyouSent (Yes/No)', 'CreatedAt', 'UpdatedAt'
+    ],
+    'REMINDERS': [
+      'ReminderID',
+      'Type (FollowUp/Payment/Dispatch/CrossSell/GoogleReview/Reference/Quotation)',
+      'LeadID', 'OrderID', 'PaymentID', 'CustomerID', 'AssignedUserID',
+      'ReminderDate', 'ReminderMessage',
+      'Status (Pending/Dismissed/Completed)', 'CreatedAt'
+    ],
+    'PRODUCTS': [
+      'ProductID', 'ProductName', 'Description', 'Unit', 'IsActive', 'CreatedAt'
+    ],
+    'SETTINGS': [
+      'SettingKey', 'SettingValue', 'UpdatedByUserID', 'UpdatedAt'
+    ],
+    'ACTIVITY_LOGS': [
+      'LogID', 'UserID', 'Action', 'EntityType', 'EntityID', 'Details', 'Timestamp'
+    ]
+  };
+
+  for (var name in sheets) {
+    var existing = ss.getSheetByName(name);
+    if (!existing) {
+      var sheet = ss.insertSheet(name);
+      sheet.appendRow(sheets[name]);
+      // Style the header row
+      var headerRange = sheet.getRange(1, 1, 1, sheets[name].length);
+      headerRange.setFontWeight('bold');
+      headerRange.setBackground('#1a73e8');
+      headerRange.setFontColor('#ffffff');
+      sheet.setFrozenRows(1);
+      Logger.log('Created sheet: ' + name);
+    } else {
+      Logger.log('Sheet already exists, skipping: ' + name);
+    }
+  }
+
+  // Seed default settings
+  var settingsSheet = ss.getSheetByName('SETTINGS');
+  var settingsData = settingsSheet.getDataRange().getValues();
+  if (settingsData.length <= 1) {
+    var defaults = [
+      ['PriceApprovalThreshold', '3650', '', new Date().toISOString()],
+      ['CreditApprovalThresholdDays', '45', '', new Date().toISOString()],
+      ['AutoFollowUpEmailEnabled', 'true', '', new Date().toISOString()],
+      ['CompanyName', 'My Company', '', new Date().toISOString()]
+    ];
+    defaults.forEach(function(row) { settingsSheet.appendRow(row); });
+    Logger.log('Seeded default settings');
+  }
+
+  Logger.log('✅ Setup complete! All sheets created.');
+}
+
 // --- SEEDER ---
 function createDefaultAdmin() {
   const users = getSheetData('USERS');
